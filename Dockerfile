@@ -55,6 +55,7 @@ RUN apt-get update \
         tesseract-ocr-jpn tesseract-ocr-kor tesseract-ocr-hin \
         imagemagick ghostscript poppler-utils \
         libzbar0 libgl1 libglib2.0-0 \
+        libatomic1 \
         fonts-dejavu fonts-liberation fonts-noto-core fonts-noto-color-emoji \
         tzdata ca-certificates \
     && rm -rf /var/lib/apt/lists/*
