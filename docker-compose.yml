@@ -1,0 +1,36 @@
+# ACCA TOOLS di VPS (Docker). Image dibangun GitHub Actions → GHCR.
+#
+#   cd /www/wwwroot/acca-tools
+#   docker compose up -d --no-build      # pakai image :latest yang sudah ada
+#
+# Nginx/aaPanel reverse proxy: acca-tools.icgowa.sch.id → http://127.0.0.1:3004
+services:
+  acca-tools:
+    image: ${TOOLS_IMAGE_PREFIX:-ghcr.io/imbank8993/acca-tools}:${TOOLS_IMAGE_TAG:-latest}
+    build: .
+    container_name: acca-tools
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # Hanya localhost; publik lewat reverse proxy. Ubah TOOLS_BIND_ADDR=0.0.0.0
+      # di .env hanya untuk tes langsung via IP.
+      - "${TOOLS_BIND_ADDR:-127.0.0.1}:3004:3004"
+    volumes:
+      # Model Whisper / rembg / torch diunduh sekali, tidak hilang saat update image.
+      - acca-tools-cache:/home/app/.cache
+    # Chromium (HTML ke Video) butuh shared memory lebih dari default 64 MB.
+    shm_size: "1gb"
+    deploy:
+      resources:
+        limits:
+          cpus: "${TOOLS_CPUS:-2.0}"
+          memory: ${TOOLS_MEMORY:-4g}
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+volumes:
+  acca-tools-cache:
+    name: acca-tools-cache
